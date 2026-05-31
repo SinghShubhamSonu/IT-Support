@@ -105,9 +105,11 @@ const upload = multer({
 app.use('/uploads', express.static(uploadDir));
 
 const frontendDistPath = path.resolve(__dirname, '..', 'dist');
-if (fs.existsSync(frontendDistPath)) {
-  app.use(express.static(frontendDistPath));
-}
+const frontendAssetsPath = path.join(frontendDistPath, 'assets');
+const frontendDistExists = fs.existsSync(frontendDistPath);
+console.log(`Frontend dist path: ${frontendDistPath}, exists: ${frontendDistExists}`);
+app.use('/assets', express.static(frontendAssetsPath));
+app.use(express.static(frontendDistPath));
 
 let db;
 
@@ -1985,7 +1987,12 @@ app.get('/api/health', (req, res) => {
 
 const frontendIndexPath = path.join(frontendDistPath, 'index.html');
 app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+  if (
+    req.path.startsWith('/api') ||
+    req.path.startsWith('/uploads') ||
+    req.path.startsWith('/assets') ||
+    path.extname(req.path)
+  ) {
     return next();
   }
   if (fs.existsSync(frontendIndexPath)) {
