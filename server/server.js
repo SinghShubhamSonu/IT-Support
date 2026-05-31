@@ -107,20 +107,17 @@ app.use('/uploads', express.static(uploadDir));
 const frontendDistPath = path.resolve(process.cwd(), 'dist');
 const frontendAssetsPath = path.join(frontendDistPath, 'assets');
 const frontendDistExists = fs.existsSync(frontendDistPath);
+const frontendAssetsExists = fs.existsSync(frontendAssetsPath);
 console.log(`Frontend dist path: ${frontendDistPath}, exists: ${frontendDistExists}`);
+console.log(`Frontend assets path: ${frontendAssetsPath}, exists: ${frontendAssetsExists}`);
 if (!frontendDistExists) {
   console.error('ERROR: dist folder not found. Make sure build command ran successfully.');
 }
-app.use(express.static(frontendDistPath));
-
-app.get('/assets/*', (req, res) => {
-  const assetPath = path.join(frontendDistPath, req.path);
-  console.log(`Asset request: ${req.path}, resolved to: ${assetPath}`);
-  if (fs.existsSync(assetPath)) {
-    return res.sendFile(assetPath);
-  }
-  return res.status(404).send('Asset not found');
-});
+if (!frontendAssetsExists) {
+  console.error('ERROR: dist/assets folder not found. Make sure build command ran successfully.');
+}
+app.use('/assets', express.static(frontendAssetsPath, { fallthrough: false }));
+app.use(express.static(frontendDistPath, { index: false, fallthrough: true }));
 
 let db;
 
