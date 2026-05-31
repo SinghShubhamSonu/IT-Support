@@ -1,0 +1,24 @@
+services:
+  - type: web_service
+    name: it-helpdesk-app
+    env: node
+    root: .
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: "3002"
+      - key: MONGODB_URI
+        value: ""
+      - key: MONGODB_DATABASE
+        value: "ithelpdesk"
+      - key: JWT_SECRET
+        value: ""
+      - key: ALLOWED_ORIGINS
+        value: ""
+      - key: DEFAULT_MASTER_EMAIL
+        value: "master@ithelpdesk.com"
+      - key: UPLOAD_DIR
+        value: "./uploads"
+      - key: VITE_API_URL
+        value: "/api"
