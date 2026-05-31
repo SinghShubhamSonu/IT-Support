@@ -111,8 +111,16 @@ console.log(`Frontend dist path: ${frontendDistPath}, exists: ${frontendDistExis
 if (!frontendDistExists) {
   console.error('ERROR: dist folder not found. Make sure build command ran successfully.');
 }
-app.use('/assets', express.static(frontendAssetsPath, { fallthrough: false }));
-app.use(express.static(frontendDistPath, { fallthrough: false }));
+app.use(express.static(frontendDistPath));
+
+app.get('/assets/*', (req, res) => {
+  const assetPath = path.join(frontendDistPath, req.path);
+  console.log(`Asset request: ${req.path}, resolved to: ${assetPath}`);
+  if (fs.existsSync(assetPath)) {
+    return res.sendFile(assetPath);
+  }
+  return res.status(404).send('Asset not found');
+});
 
 let db;
 
@@ -1993,8 +2001,7 @@ app.get('*', (req, res, next) => {
   if (
     req.path.startsWith('/api') ||
     req.path.startsWith('/uploads') ||
-    req.path.startsWith('/assets') ||
-    path.extname(req.path)
+    req.path.startsWith('/assets')
   ) {
     return next();
   }
@@ -2002,6 +2009,13 @@ app.get('*', (req, res, next) => {
     return res.sendFile(frontendIndexPath);
   }
   res.status(404).send('Not Found');
+});
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  if (!res.headersSent) {
+    res.status(500).send('Server error');
+  }
 });
 
 // ==================== Server Startup ====================
