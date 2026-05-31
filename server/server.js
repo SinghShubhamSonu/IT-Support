@@ -104,12 +104,15 @@ const upload = multer({
 // Serve uploaded files
 app.use('/uploads', express.static(uploadDir));
 
-const frontendDistPath = path.resolve(__dirname, '..', 'dist');
+const frontendDistPath = path.resolve(process.cwd(), 'dist');
 const frontendAssetsPath = path.join(frontendDistPath, 'assets');
 const frontendDistExists = fs.existsSync(frontendDistPath);
 console.log(`Frontend dist path: ${frontendDistPath}, exists: ${frontendDistExists}`);
-app.use('/assets', express.static(frontendAssetsPath));
-app.use(express.static(frontendDistPath));
+if (!frontendDistExists) {
+  console.error('ERROR: dist folder not found. Make sure build command ran successfully.');
+}
+app.use('/assets', express.static(frontendAssetsPath, { fallthrough: false }));
+app.use(express.static(frontendDistPath, { fallthrough: false }));
 
 let db;
 
